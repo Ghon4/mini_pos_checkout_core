@@ -1,6 +1,6 @@
 # Mini-POS Checkout Core
 
-A headless, logic-only checkout engine for POS/ESS apps, built with BLoC, pure Dart, and fully unit-tested. No UI, no database, no plugins—just business logic, event/state modeling, and test discipline.
+A headless, logic-only checkout engine for POS/ESS apps, built with BLoC, pure Dart, and fully unit-tested. No database, no plugins—just business logic, event/state modeling, and test discipline.
 
 ## Features
 - Static product catalog loaded from asset
@@ -11,6 +11,13 @@ A headless, logic-only checkout engine for POS/ESS apps, built with BLoC, pure D
 - Hydration: cart state survives restart
 - 100% test coverage
 - Money extension: `num.get asMoney ⇒ "12.34"`
+- **Minimal demo UI** (see `lib/presentation/ui/mini_pos_home_page.dart`):
+  - Catalog and cart views
+  - Add/remove/change qty/discount
+  - Totals and checkout receipt
+  - Responsive layout (mobile/tablet/desktop)
+
+> **Note:** The UI is for demonstration only. All business logic is fully testable and headless as required by the task.
 
 ## Folder Structure
 ```
@@ -25,6 +32,9 @@ lib/
       receipt.dart
     util/
       money_extension.dart
+  presentation/
+    ui/
+      mini_pos_home_page.dart
 assets/
   catalog.json
 ```
@@ -55,6 +65,7 @@ flutter test --coverage
 - [x] Hydration
 - [x] 100% coverage
 - [x] Money extension
+- [x] **Minimal demo UI** (optional, for demonstration)
 
 ## Skipped
 - None
@@ -62,4 +73,4 @@ flutter test --coverage
 ---
 **How to use:**
 - Import and use the BLoCs/models in your own app or tests.
-- No UI included—logic only.
+- Run the demo UI with `flutter run` (optional).
