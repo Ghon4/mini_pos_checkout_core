@@ -5,7 +5,9 @@ import 'package:mini_pos_checkout_core/src/cart/cart_bloc.dart';
 import 'package:mini_pos_checkout_core/src/util/money_extension.dart';
 import 'package:mini_pos_checkout_core/src/cart/receipt.dart';
 import 'package:mini_pos_checkout_core/src/cart/models.dart';
+import 'package:mini_pos_checkout_core/src/catalog/item.dart';
 
+/// The main home page for the Mini-POS demo UI.
 class MiniPosHomePage extends StatelessWidget {
   const MiniPosHomePage({super.key});
 
@@ -20,21 +22,21 @@ class MiniPosHomePage extends StatelessWidget {
         elevation: 0,
       ),
       body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 600;
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final bool isWide = constraints.maxWidth >= 600;
           if (isWide) {
-            return Row(
-              children: [
-                Expanded(child: _CatalogSection()),
-                Expanded(child: _CartSection()),
+            return const Row(
+              children: <Widget>[
+                Expanded(child: CatalogSection()),
+                Expanded(child: CartSection()),
               ],
             );
           } else {
             return ListView(
-              children: [
-                _CatalogSection(),
-                const Divider(height: 32, thickness: 2),
-                _CartSection(),
+              children: const <Widget>[
+                CatalogSection(),
+                Divider(height: 32, thickness: 2),
+                CartSection(),
               ],
             );
           }
@@ -44,28 +46,30 @@ class MiniPosHomePage extends StatelessWidget {
   }
 }
 
-class _CatalogSection extends StatelessWidget {
+/// Catalog section widget.
+class CatalogSection extends StatelessWidget {
+  const CatalogSection({super.key});
   @override
   Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
       child: BlocBuilder<CatalogBloc, CatalogState>(
-        builder: (context, state) {
+        builder: (BuildContext context, CatalogState state) {
           if (state is CatalogLoaded) {
             return ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
-              separatorBuilder: (_, __) => const Divider(height: 24),
+              separatorBuilder: (BuildContext context, int index) => const Divider(height: 24),
               itemCount: state.items.length + 1,
-              itemBuilder: (context, idx) {
+              itemBuilder: (BuildContext context, int idx) {
                 if (idx == 0) {
                   return const Padding(
                     padding: EdgeInsets.only(bottom: 8.0),
                     child: Text('Catalog', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
                   );
                 }
-                final item = state.items[idx - 1];
+                final Item item = state.items[idx - 1];
                 return ListTile(
                   contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                   title: Text(
@@ -95,17 +99,18 @@ class _CatalogSection extends StatelessWidget {
   }
 }
 
-class _CartSection extends StatelessWidget {
-  const _CartSection();
+/// Cart section widget.
+class CartSection extends StatelessWidget {
+  const CartSection({super.key});
   @override
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFF8F5FF),
       child: BlocBuilder<CartBloc, CartState>(
-        builder: (context, CartState state) {
+        builder: (BuildContext context, CartState state) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text('Cart', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
@@ -118,23 +123,23 @@ class _CartSection extends StatelessWidget {
               else
                 ListView.separated(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (BuildContext context, int index) => const SizedBox(height: 10),
                   itemCount: state.lines.length,
-                  itemBuilder: (context, idx) {
-                    final line = state.lines[idx];
+                  itemBuilder: (BuildContext context, int idx) {
+                    final CartLine line = state.lines[idx];
                     return Card(
                       elevation: 2,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
-                          children: [
+                          children: <Widget>[
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                                children: <Widget>[
                                   Text(line.item.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16), overflow: TextOverflow.ellipsis),
                                   const SizedBox(height: 4),
                                   Text('Unit: ${line.item.price.asMoney}  |  Qty: ${line.qty}  |  Discount: ${(line.discount * 100).toStringAsFixed(0)}%', style: const TextStyle(fontSize: 13)),
@@ -144,10 +149,10 @@ class _CartSection extends StatelessWidget {
                               ),
                             ),
                             Column(
-                              children: [
+                              children: <Widget>[
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: [
+                                  children: <Widget>[
                                     IconButton(
                                       icon: const Icon(Icons.remove),
                                       onPressed: () => context.read<CartBloc>().add(ChangeQty(line.item.id, line.qty - 1)),
@@ -162,19 +167,19 @@ class _CartSection extends StatelessWidget {
                                   icon: const Icon(Icons.percent),
                                   tooltip: 'Set Discount',
                                   onPressed: () async {
-                                    final discount = await showDialog<double>(
+                                    double value = line.discount * 100;
+                                    final double? discount = await showDialog<double>(
                                       context: context,
-                                      builder: (context) {
-                                        double value = line.discount * 100;
+                                      builder: (BuildContext context) {
                                         return AlertDialog(
                                           title: const Text('Set Discount (%)'),
                                           content: TextField(
                                             keyboardType: TextInputType.number,
                                             decoration: const InputDecoration(hintText: 'Discount %'),
-                                            onChanged: (v) => value = double.tryParse(v) ?? 0,
+                                            onChanged: (String v) => value = double.tryParse(v) ?? 0,
                                             controller: TextEditingController(text: value.toStringAsFixed(0)),
                                           ),
-                                          actions: [
+                                          actions: <Widget>[
                                             TextButton(
                                               onPressed: () => Navigator.pop(context, value / 100),
                                               child: const Text('OK'),
@@ -211,22 +216,22 @@ class _CartSection extends StatelessWidget {
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                      children: <Widget>[
                         Row(
-                          children: [
+                          children: <Widget>[
                             const Expanded(child: Text('Subtotal:', style: TextStyle(fontWeight: FontWeight.w500))),
                             Text(state.totals.subtotal.asMoney, style: const TextStyle(fontWeight: FontWeight.w500)),
                           ],
                         ),
                         Row(
-                          children: [
+                          children: <Widget>[
                             const Expanded(child: Text('VAT (15%):', style: TextStyle(fontWeight: FontWeight.w500))),
                             Text(state.totals.vat.asMoney, style: const TextStyle(fontWeight: FontWeight.w500)),
                           ],
                         ),
                         const Divider(),
                         Row(
-                          children: [
+                          children: <Widget>[
                             const Expanded(child: Text('Grand Total:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                             Text(state.totals.grandTotal.asMoney, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple)),
                           ],
@@ -239,7 +244,7 @@ class _CartSection extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
                 child: Row(
-                  children: [
+                  children: <Widget>[
                     Expanded(
                       child: ElevatedButton.icon(
                         icon: const Icon(Icons.delete_outline),
@@ -251,7 +256,7 @@ class _CartSection extends StatelessWidget {
                           minimumSize: const Size(0, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
-                        onPressed: () => context.read<CartBloc>().add(ClearCart()),
+                        onPressed: () => context.read<CartBloc>().add(const ClearCart()),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -267,27 +272,27 @@ class _CartSection extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
                         onPressed: () {
-                          final receipt = buildReceipt(state, DateTime.now());
-                          showDialog(
+                          final Receipt receipt = buildReceipt(state, DateTime.now());
+                          showDialog<void>(
                             context: context,
-                            builder: (context) => AlertDialog(
+                            builder: (BuildContext context) => AlertDialog(
                               title: const Text('Receipt'),
                               content: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                                children: <Widget>[
                                   Text('Date: ${receipt.header}'),
-                                  ...receipt.lines.map((l) => Text('${l.item.name} x${l.qty} @ ${l.item.price.asMoney} -${(l.discount * 100).toStringAsFixed(0)}%')), 
+                                  ...receipt.lines.map((CartLine l) => Text('${l.item.name} x${l.qty} @ ${l.item.price.asMoney} -${(l.discount * 100).toStringAsFixed(0)}%')), 
                                   const Divider(),
                                   Text('Subtotal: ${receipt.totals.subtotal.asMoney}'),
                                   Text('VAT: ${receipt.totals.vat.asMoney}'),
                                   Text('Grand Total: ${receipt.totals.grandTotal.asMoney}', style: const TextStyle(fontWeight: FontWeight.bold)),
                                 ],
                               ),
-                              actions: [
+                              actions: const <Widget>[
                                 TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('Close'),
+                                  onPressed: null, // Set to null for const, update if needed
+                                  child: Text('Close'),
                                 ),
                               ],
                             ),

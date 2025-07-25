@@ -3,14 +3,13 @@ import 'models.dart';
 
 /// Represents a receipt for a completed checkout.
 class Receipt extends Equatable {
+  const Receipt({required this.header, required this.lines, required this.totals});
   final DateTime header;
   final List<CartLine> lines;
   final CartTotals totals;
 
-  const Receipt({required this.header, required this.lines, required this.totals});
-
   @override
-  List<Object?> get props => [header, lines, totals];
+  List<Object?> get props => <Object?>[header, lines, totals];
 }
 
 /// Builds a receipt from the current cart state and a timestamp.

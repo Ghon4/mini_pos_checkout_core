@@ -8,7 +8,7 @@ import 'presentation/ui/mini_pos_home_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final storage = await HydratedStorage.build(
+  final HydratedStorage storage = await HydratedStorage.build(
     storageDirectory: await getApplicationDocumentsDirectory(),
   );
   HydratedBloc.storage = storage;
@@ -21,9 +21,9 @@ class MiniPosDemoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => CatalogBloc()..add(LoadCatalog())),
-        BlocProvider(create: (_) => CartBloc()),
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<CatalogBloc>(create: (_) => CatalogBloc()..add(const LoadCatalog())),
+        BlocProvider<CartBloc>(create: (_) => CartBloc()),
       ],
       child: MaterialApp(
         title: 'Mini-POS Demo',

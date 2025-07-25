@@ -4,16 +4,15 @@ import 'package:mini_pos_checkout_core/src/cart/cart_bloc.dart';
 import 'package:mini_pos_checkout_core/src/cart/models.dart';
 import 'package:mini_pos_checkout_core/src/catalog/item.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
-final Item itemA = Item(id: 'a', name: 'A', price: 10.0);
-final Item itemB = Item(id: 'b', name: 'B', price: 20.0);
+final Item itemA = const Item(id: 'a', name: 'A', price: 10.0);
+final Item itemB = const Item(id: 'b', name: 'B', price: 20.0);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    final dir = await Directory.systemTemp.createTemp();
+    final Directory dir = await Directory.systemTemp.createTemp();
     HydratedBloc.storage = await HydratedStorage.build(storageDirectory: dir);
   });
   setUp(() async {
@@ -23,41 +22,41 @@ void main() {
     blocTest<CartBloc, CartState>(
       'Two different items → correct totals',
       build: () => CartBloc(),
-      act: (bloc) {
+      act: (CartBloc bloc) {
         bloc.add(AddItem(itemA));
         bloc.add(AddItem(itemB));
       },
-      expect: () => [
-        isA<CartState>().having((s) => s.totals.grandTotal, 'grandTotal', 11.5),
-        isA<CartState>().having((s) => s.totals.grandTotal, 'grandTotal', 34.5),
+      expect: () => <Matcher>[
+        isA<CartState>().having((CartState s) => s.totals.grandTotal, 'grandTotal', 11.5),
+        isA<CartState>().having((CartState s) => s.totals.grandTotal, 'grandTotal', 34.5),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'Qty + discount changes update totals',
       build: () => CartBloc(),
-      act: (bloc) {
+      act: (CartBloc bloc) {
         bloc.add(AddItem(itemA));
-        bloc.add(ChangeQty('a', 3));
-        bloc.add(ChangeDiscount('a', 0.5));
+        bloc.add(const ChangeQty('a', 3));
+        bloc.add(const ChangeDiscount('a', 0.5));
       },
-      expect: () => [
-        isA<CartState>().having((s) => s.totals.grandTotal, 'grandTotal', 11.5),
-        isA<CartState>().having((s) => s.totals.grandTotal, 'grandTotal', 34.5),
-        isA<CartState>().having((s) => s.totals.grandTotal, 'grandTotal', 17.25),
+      expect: () => <Matcher>[
+        isA<CartState>().having((CartState s) => s.totals.grandTotal, 'grandTotal', 11.5),
+        isA<CartState>().having((CartState s) => s.totals.grandTotal, 'grandTotal', 34.5),
+        isA<CartState>().having((CartState s) => s.totals.grandTotal, 'grandTotal', 17.25),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'Clearing cart resets state',
       build: () => CartBloc(),
-      act: (bloc) {
+      act: (CartBloc bloc) {
         bloc.add(AddItem(itemA));
-        bloc.add(ClearCart());
+        bloc.add(const ClearCart());
       },
-      expect: () => [
-        isA<CartState>().having((s) => s.lines.isNotEmpty, 'lines.isNotEmpty', true),
-        isA<CartState>().having((s) => s.lines.isEmpty, 'lines.isEmpty', true),
+      expect: () => <Matcher>[
+        isA<CartState>().having((CartState s) => s.lines.isNotEmpty, 'lines.isNotEmpty', true),
+        isA<CartState>().having((CartState s) => s.lines.isEmpty, 'lines.isEmpty', true),
       ],
     );
   });

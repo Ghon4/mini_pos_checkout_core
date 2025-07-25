@@ -1,13 +1,9 @@
+import 'package:equatable/equatable.dart';
+
 /// Represents a product in the catalog.
 ///
 /// Immutable, value-equality, public for import in tests.
-import 'package:equatable/equatable.dart';
-
 class Item extends Equatable {
-  final String id;
-  final String name;
-  final double price;
-
   const Item({required this.id, required this.name, required this.price});
 
   factory Item.fromJson(Map<String, dynamic> json) => Item(
@@ -15,13 +11,16 @@ class Item extends Equatable {
         name: json['name'] as String,
         price: (json['price'] as num).toDouble(),
       );
+  final String id;
+  final String name;
+  final double price;
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
         'name': name,
         'price': price,
       };
 
   @override
-  List<Object?> get props => [id, name, price];
+  List<Object?> get props => <Object?>[id, name, price];
 } 
