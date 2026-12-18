@@ -1,5 +1,6 @@
 # Mini-POS Checkout Core
 
+![tests](https://github.com/Ghon4/mini_pos_checkout_core/actions/workflows/tests.yml/badge.svg)
 A headless, logic-only checkout engine for POS/ESS apps, built with BLoC, pure Dart, and fully unit-tested. No database, no plugins—just business logic, event/state modeling, and test discipline.
 
 ## Features
